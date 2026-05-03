@@ -1,0 +1,25 @@
+services:
+  pdf-chunker:
+    build: .
+    environment:
+      - API_KEY=cambia_esto
+      - PORT=8080
+      - LOG_LEVEL=INFO
+      - JOB_TTL_MIN=30
+      - MAX_JOBS=20
+    ports:
+      - "8080:8000"
+    networks:
+      - oracle-ha-net
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  oracle-ha-net:
+    external: true
